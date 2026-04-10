@@ -1,10 +1,16 @@
 # Keep the folder structure but ignore actual KB content
 # (each team keeps their own environment-specific findings)
 azure-kb/class-a/*.md
+azure-kb/class-b/**/*.md
+azure-kb/class-c/**/*.md
 azure-kb/gotchas/*.md
 azure-kb/indexes/*.md
+azure-kb/decisions/*.md
 
 # Keep the placeholder files
 !azure-kb/class-a/.gitkeep
+!azure-kb/class-b/.gitkeep
+!azure-kb/class-c/.gitkeep
 !azure-kb/gotchas/.gitkeep
 !azure-kb/indexes/.gitkeep
+!azure-kb/decisions/.gitkeep
