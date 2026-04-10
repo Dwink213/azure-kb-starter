@@ -14,19 +14,102 @@ No special tools. No infrastructure. Plain markdown files and az CLI.
 
 ---
 
-## Quick Start
+## Getting Started
+
+### Step 1 — Install Claude Code
 
 ```bash
-git clone https://github.com/<your-org>/azure-kb-starter.git my-azure-kb
+npm install -g @anthropic-ai/claude-code
+```
+
+Requires Node.js 18+. Get it at [nodejs.org](https://nodejs.org).
+
+### Step 2 — Clone and open
+
+```bash
+git clone https://github.com/Dwink213/azure-kb-starter.git my-azure-kb
 cd my-azure-kb
-claude
+claude --model claude-sonnet-4-6
 ```
 
-`CLAUDE.md` loads automatically. First message:
+### Step 3 — Verify the system loaded
+
+Paste this as your first message:
 
 ```
-Run initial discovery and capture everything.
+You are now operating as AIOS-Expert. Confirm the following:
+1. CLAUDE.md is loaded and you can see all five agent roles
+2. The azure-kb/ folder structure exists with class-a, class-b, class-c, gotchas, indexes, and decisions folders
+3. You know the mandatory lookup order (indexes → class-b → live command)
+4. You know the Librarian's 5-question admission gate
+Report each item as PASS or FAIL with one sentence of detail.
 ```
+
+**Expected output:**
+```
+PASS — CLAUDE.md loaded. Five agents visible: AIOS-Expert, Explorer, Librarian, Analyst, Brutal Critic.
+PASS — azure-kb/ structure confirmed: class-a, class-b, class-c, gotchas, indexes, decisions present.
+PASS — Mandatory lookup order: indexes → class-b → live command before any az CLI call.
+PASS — Librarian gate: 5 questions, all must be YES for Class A admission.
+```
+
+If any item is FAIL, stop and fix it before continuing.
+
+### Step 4 — Verify az CLI is authenticated
+
+```
+Act as Explorer. Run: az account show
+Capture the result and confirm which subscription we are in.
+```
+
+**Expected output:** Claude runs `az account show`, captures the subscription name and ID to `azure-kb/class-a/`, and reports which environment you're working in.
+
+If `az account show` fails, run `az login` in your terminal first.
+
+### Step 5 — Run initial discovery
+
+```
+Act as Explorer. Run the full initial discovery sequence and capture everything.
+After each command, act as Librarian and gate the result before moving to the next command.
+Update the indexes when done.
+```
+
+This runs 10 commands, gates each result, and builds your first KB index. Takes 5-10 minutes.
+
+### Step 6 — Verify the KB is populated
+
+```
+Act as AIOS-Expert. Give me the session briefing.
+```
+
+**Expected output:**
+```
+=== AZURE KB SESSION BRIEFING ===
+KB State: [N] Class A entries | 0 Class B | 0 Class C
+Domains indexed: [list of domains with entries]
+Last updated: [today's date]
+Open decisions: 0
+================================
+```
+
+If Class A count is 0, initial discovery didn't capture correctly — rerun Step 5.
+
+### Step 7 — Test the Analyst
+
+```
+Act as Analyst — what subscription are we in and what resource groups exist?
+```
+
+**Expected output:** Claude answers from the KB without running any live commands. It cites the specific class-a filenames it read. If it says "KB gap — no entry for this", initial discovery didn't complete — rerun Step 5.
+
+---
+
+**Setup is complete when:**
+- [ ] System load verification passes all 4 checks
+- [ ] `az account show` captured to class-a/
+- [ ] Initial discovery ran and indexes are populated
+- [ ] AIOS-Expert briefing shows Class A entries > 0
+- [ ] Analyst answers subscription/RG question from KB without live calls
 
 ---
 
@@ -92,7 +175,9 @@ azure-kb/
   class-c/          ← community sources (verify before trusting)
     networking/
     rbac/
-    ...
+    storage/
+    compute/
+    governance/
   gotchas/          ← environment-specific traps
   indexes/          ← searchable summaries by domain
   decisions/        ← environment decisions (naming conventions, access patterns, etc.)
@@ -100,12 +185,64 @@ azure-kb/
 
 ---
 
+## Session Prompts
+
+Copy-paste these to activate each agent:
+
+**Start every session:**
+```
+Act as AIOS-Expert and give me the session briefing.
+```
+
+**Run discovery on a specific area:**
+```
+Act as Explorer. Audit [RBAC / storage / networking / VMs] in [resource group name] and capture all findings.
+After each command, act as Librarian and gate the result.
+```
+
+**Answer a question from the KB:**
+```
+Act as Analyst — [your question here]
+```
+
+**Add official documentation:**
+```
+Act as Librarian. Add the official Microsoft documentation on [topic] as Class B.
+Source: [paste the URL]
+```
+
+**Add a community reference:**
+```
+Act as Librarian. Add this community source as Class C with confidence [HIGH/MEDIUM/LOW].
+Source: [paste the URL]
+Summary: [one sentence]
+```
+
+**Run a quality sweep:**
+```
+Act as Brutal Critic. Review all Class A entries. Flag anything stale (>30 days), unverified, duplicate, or misclassified.
+```
+
+**Capture an environment decision:**
+```
+Record this decision in azure-kb/decisions/:
+Decision: [what was decided]
+Why: [the reason]
+Alternatives considered: [what was rejected]
+```
+
+**End of session:**
+```
+Act as Librarian — gate any ungated findings from this session.
+Then act as AIOS-Expert — update the indexes and confirm the KB state.
+```
+
+---
+
 ## Example Sessions
 
-**Session 1 — Initial discovery:**
-> `Run initial discovery and capture everything.`
-
-Explorer runs 10 discovery commands. Librarian gates each result. Indexes updated.
+**Session 1 — Initial setup:**
+> Follow the Getting Started steps above through Step 7.
 
 **Session 2 — Answering a question:**
 > `Act as Analyst — what VMs are running in rg-production and who has access?`
