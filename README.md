@@ -6,6 +6,48 @@ No special tools. No infrastructure. Plain markdown files and az CLI.
 
 ---
 
+## Quick Start
+
+Three commands. Claude does the rest.
+
+**Step 1 — Install Claude Code** (skip if you have it)
+
+**Command:** `npm install -g @anthropic-ai/claude-code`
+**What it does:** Installs Claude Code globally. Requires Node.js 18+.
+**Expected output:** `added N packages` with no errors.
+
+**Step 2 — Clone and open**
+
+**Command:** `git clone https://github.com/Dwink213/azure-kb-starter.git my-azure-kb && cd my-azure-kb && claude`
+**What it does:** Clones the repo and launches Claude Code. Claude will automatically detect the empty KB and start the onboarding flow.
+**Expected output:** Claude runs the system check, detects your Azure subscription, and presents a 4-option menu.
+
+**Step 3 — Choose your starting point**
+
+Claude will ask:
+```
+1. Full discovery — audit the entire environment
+2. Targeted investigation — one area (RBAC, storage, networking, VMs)
+3. Ask a question — if you already have KB data
+4. Add documentation — catalog official or community sources
+```
+
+Type a number. Claude handles everything from there.
+
+---
+
+**That's it.** No configuration files, no API keys, no setup scripts. The system is behavioral — it lives in `CLAUDE.md`.
+
+---
+
+## Recommended Plugins
+
+Install from `claude-plugins-official` for richer output:
+- `learning-output-style` — structured, educational responses
+- `explanatory-output-style` — agents explain their reasoning as they work
+
+---
+
 ## Requirements
 
 - [Claude Code](https://claude.ai/code) — CLI or desktop app
@@ -14,7 +56,7 @@ No special tools. No infrastructure. Plain markdown files and az CLI.
 
 ---
 
-## Getting Started
+## Full Getting Started (manual flow)
 
 ### Step 1 — Install Claude Code
 
